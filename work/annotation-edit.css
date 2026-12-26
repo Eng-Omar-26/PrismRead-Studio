@@ -1,0 +1,12 @@
+.shapeGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:8px;max-height:42vh;overflow:auto;padding:4px}
+.shapeChoice{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:78px;padding:7px;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:9px;cursor:pointer;font:inherit;font-size:12px}
+.shapeChoice svg{width:35px;height:35px;overflow:visible;stroke:currentColor;fill:none;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.shapeChoice.selected{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);color:var(--accent)}
+.shapeOptions{display:flex;gap:15px;align-items:center;flex-wrap:wrap;margin:12px 0}.shapeOptions label{display:flex;align-items:center;gap:7px}
+.shapeOptions input[type=color]{width:40px;height:30px;padding:2px}.shapeOptions input[type=range]{width:95px}
+.shapeDivider{grid-column:1/-1;font-size:12px;color:var(--muted);padding:5px 2px}
+#pdfRibbon{overflow-x:auto;scrollbar-width:thin}#pdfRibbon .rbtn{flex:none}
+body.inking canvas.inklayer{touch-action:none}body[data-edit-mode="select"] canvas.inklayer,body[data-edit-mode="area"] canvas.inklayer{cursor:crosshair}
+#annotationProperties{position:fixed;bottom:73px;inset-inline-end:14px;z-index:15;display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:calc(100vw - 28px);padding:7px 10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 18px #0005;font-size:12px;color:var(--ink)}
+#annotationProperties[hidden]{display:none!important}#annotationProperties label{display:flex;gap:4px;align-items:center}#annotationProperties input{width:65px;padding:4px 5px;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:5px}
+#annotationProperties button{height:26px;min-height:26px;font-size:12px}#annotationProperties .propertyTitle{font-weight:700;color:var(--accent)}

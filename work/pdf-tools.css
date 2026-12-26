@@ -1,0 +1,30 @@
+.top{height:51px!important;padding:0 13px!important}.top .brand{gap:9px}.top .mark,.top .mark img{width:37px!important;height:37px!important}.top .mark{border-radius:10px}.top .brandname{font-size:20px!important}.top .brand small{display:none}.topactions{gap:5px}.top .ghosttop,.top .topbutton{height:32px;min-width:32px;border-radius:8px;padding:0 9px}.top .ghosttop{width:32px;padding:0}.top .ico{width:16px;height:16px}
+.tabs{min-height:34px;height:34px;padding:3px 12px 0}.tab{min-height:30px;height:30px;padding:4px 9px;font-size:12px}.tab .ico{width:15px;height:15px}
+.toolbar{min-height:37px;padding:3px 10px}.tool{height:29px;min-width:29px;border-radius:7px;padding:0 7px}.pageinput{height:27px;width:37px}.toolsep,.vline{height:17px}
+.studiofooter{height:29px;padding:0 12px}.status{height:20px;padding:0 10px;font-size:10px}.studiofooter .credit,.studiofooter .footlink,.footerpal{font-size:10px}.studiofooter .linkedin{width:18px;height:18px;font-size:13px;border-radius:5px}.footerpal button{width:13px;height:13px}.footerpal{gap:5px}
+.sidehead{padding:12px 12px 7px}.sidecontent{padding:0 8px 8px}.sideitem{padding:7px 8px;margin:2px 0}.sidefoot{padding:7px 12px}.sectionlabel{padding:9px 6px 4px}.divider{margin:7px 4px}
+.sidePdfTools{display:flex;gap:4px;flex-wrap:wrap;padding:4px 0 8px;border-bottom:1px solid var(--line)}.sidePdfTools .tool{font-size:11px;height:25px;padding:0 7px}.sidePdfTools .on,#viewtools .on{color:var(--accent);border-color:var(--accent)}
+body:not([data-doc-kind="pdf"]) .pdfOnlyTool{display:none}
+body.sideCollapsed .side{display:none!important}body[data-layout="C"].sideCollapsed .side{display:none!important}
+.pages{padding:12px;gap:12px}.pdfpage{box-shadow:0 5px 18px #0005,0 0 0 1px #ffffff25}
+body[data-doc-kind="pdf"] #toolbar{display:none}body:not([data-doc-kind="pdf"]) #pdfRibbon,body:not([data-doc-kind="pdf"]) #pdfBottom{display:none!important}
+#pdfRibbon,#pdfBottom{display:flex;align-items:center;gap:5px;flex:none;background:var(--panel);border-bottom:1px solid var(--line);padding:3px 10px;min-height:36px;overflow-x:auto;scrollbar-width:thin}
+#pdfRibbon .rbtn{display:flex;align-items:center;gap:5px;white-space:nowrap;padding:4px 9px;height:28px;background:transparent;color:var(--ink);border:1px solid transparent;border-radius:7px;font-size:12px;font-weight:600}
+#pdfRibbon .rbtn:hover,#pdfRibbon .rbtn.on{background:var(--soft);border-color:var(--line);color:var(--accent)}#pdfRibbon .ico{width:16px;height:16px;color:var(--accent)}
+#pdfRibbon{overflow:hidden;scrollbar-width:none;gap:3px}#pdfRibbon .rbtn{padding:3px 7px}
+#pdfRibbon [data-tool="undo"] span,#pdfRibbon [data-tool="redo"] span,#pdfRibbon [data-tool="more"]{display:none}
+#pdfRibbon.compactRibbon [data-tool="text"],#pdfRibbon.compactRibbon [data-tool="convert"],#pdfRibbon.compactRibbon [data-tool="protect"]{display:none}
+#pdfRibbon.compactRibbon [data-tool="more"]{display:flex}
+#pdfRibbon.tinyRibbon [data-tool="sign"],#pdfRibbon.tinyRibbon [data-tool="ocr"]{display:none}
+body[data-pdf-bg="light"] .viewport{background:#e5e7ed}body[data-pdf-bg="gray"] .viewport{background:#737b89}body[data-pdf-bg="black"] .viewport{background:#10131a}
+#pdfBottom{justify-content:center;border-top:1px solid var(--line);border-bottom:0;min-height:33px;padding:2px 8px}#pdfBottom .tools{flex-wrap:nowrap}body[data-doc-kind="pdf"] .status{display:none}
+body[data-layout="C"] #pdfRibbon{position:static;z-index:2}body[data-layout="C"] .viewport{padding-top:0!important}
+body[data-pdf-mode="horizontal"] .pages{flex-direction:row;align-items:flex-start;width:max-content;min-width:100%}body[data-pdf-mode="single"] .pdfpage:not(.currentPage){display:none}
+canvas.inklayer{position:absolute;inset:0;width:100%!important;height:100%!important;z-index:3;pointer-events:none}body.inking canvas.inklayer{pointer-events:auto;cursor:crosshair}
+.toolDialog{width:min(850px,95vw);max-width:850px;max-height:88vh;overflow:auto}.toolDialog textarea,.toolDialog input:not([type=checkbox]),.toolDialog select,.settingsWindow select{background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
+.toolDialog textarea{width:100%;min-height:170px;resize:vertical}.dialogActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.toolMenu{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.toolMenu button{justify-content:flex-start;height:auto;min-height:37px;white-space:normal;text-align:right}
+.pageList{max-height:48vh;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:7px;padding:7px;background:var(--bg);border-radius:10px}.pageRow{display:flex;align-items:center;gap:5px;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:7px}.pageRow span{flex:1;font-size:12px}.pageRow .tool{min-width:24px;height:24px;padding:2px}
+.signpad{width:100%;height:160px;background:#fff;border:1px solid var(--line);border-radius:9px;touch-action:none;cursor:crosshair}
+.settingsWindow{width:min(850px,94vw);max-width:850px;min-height:440px;max-height:88vh;overflow:auto}.settingsTabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:16px;padding-bottom:7px}.settingsTabs button{border:0;background:transparent;color:var(--muted);padding:8px 11px;border-radius:8px}.settingsTabs button.on{background:var(--soft);color:var(--accent);font-weight:700}.settingLine{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:12px 0}.settingLine select{min-width:155px}.policyText{line-height:1.85;color:var(--ink)}.policyText p{margin:8px 0}.settingsWindow h3{margin:12px 0 7px}
+@media(max-width:850px){#pdfRibbon .rbtn{padding:4px 6px}.studiofooter{height:25px}.top{height:46px!important}}
+@media print{#pdfRibbon,#pdfBottom,#hamburger{display:none!important}}

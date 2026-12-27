@@ -4,3 +4,6 @@ work/PrismRead-Android/build/
 work/PrismRead-Android/app/src/main/assets/index.html
 outputs/*
 !outputs/.gitkeep
+/chrome-test-*/
+/word-*.png
+/thumb-*.png

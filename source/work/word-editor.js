@@ -273,7 +273,9 @@ async function renderWordEditor(d){
  const tools=bookButton(bookLabels('إخفاء الأدوات','Hide tools'),()=>{
   ribbon.hidden=!ribbon.hidden;tools.textContent=ribbon.hidden?bookLabels('أدوات التحرير','Edit tools'):bookLabels('إخفاء الأدوات','Hide tools');
  });
- const zoom=delta=>{session.zoom=Math.max(.5,Math.min(2,Math.round((session.zoom+delta)*10)/10));pages.style.zoom=session.zoom;zoomLabel.textContent=Math.round(session.zoom*100)+'%'};
+ const mobileTouch=typeof prismInstallWordTouch==='function';
+ session.setZoom=z=>{session.zoom=Math.max(mobileTouch ? .25 : .5,Math.min(mobileTouch ? 3 : 2,z));pages.style.zoom=session.zoom;zoomLabel.textContent=Math.round(session.zoom*100)+'%'};
+ const zoom=delta=>session.setZoom(mobileTouch?Math.round((session.zoom+delta)*100)/100:Math.round((session.zoom+delta)*10)/10);
  const zoomLabel=bookNode('output','','100%');
  bar.append(bookButton(bookLabels('الصفحة الرئيسية','Home'),()=>selectDoc(null)),saveBtn,pdfBtn,tools,
   bookButton('−',()=>zoom(-.1)),zoomLabel,bookButton('+',()=>zoom(.1)),pageSelect,status);
@@ -325,6 +327,7 @@ async function renderWordEditor(d){
  }));
  ribbon.querySelectorAll('button').forEach(b=>{b.onmousedown=e=>e.preventDefault()});
  scroll.append(pages);root.append(bar,ribbon,scroll,styles);view.append(root);d.wordSession=session;
+ const removeTouch=typeof prismInstallWordTouch==='function'?prismInstallWordTouch(session,bar):null;
  const selectionChange=()=>{
   const sel=getSelection();if(sel?.rangeCount&&pages.contains(sel.anchorNode)){
    session.range=sel.getRangeAt(0).cloneRange();
@@ -337,7 +340,7 @@ async function renderWordEditor(d){
  };
  document.addEventListener('selectionchange',selectionChange);
  // Remove the global listener when the document is closed.
- session.cleanup=()=>{document.removeEventListener('selectionchange',selectionChange);clearTimeout(session.timer)};
+ session.cleanup=()=>{document.removeEventListener('selectionchange',selectionChange);clearTimeout(session.timer);removeTouch?.()};
  let composing=false;
  pages.addEventListener('compositionstart',()=>composing=true);
  pages.addEventListener('compositionend',()=>{composing=false;session.dirty=true;session.schedule()});

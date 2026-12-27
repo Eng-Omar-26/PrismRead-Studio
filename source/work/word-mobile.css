@@ -1,0 +1,10 @@
+.prismWordTouch .prismWordBar{display:block;padding:5px 8px}
+.prismWordTouchActions,.prismWordTouchZoom{display:flex;align-items:center;gap:5px;direction:inherit;overflow-x:auto;scrollbar-width:thin;white-space:nowrap}
+.prismWordTouchActions button{flex:0 0 auto;font-size:clamp(12px,3.4vw,15px);padding:5px 7px;min-height:34px}
+.prismWordTouchZoom{margin-top:5px;min-height:34px;justify-content:flex-start}
+.prismWordTouchZoom button,.prismWordTouchZoom select{flex:0 0 auto;font:inherit;font-size:13px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;min-height:32px;padding:4px 8px}
+.prismWordTouchZoom output{margin:0;flex:none;font-size:13px}
+.prismWordTouch .prismWordScroll{touch-action:pan-x pan-y}
+.prismWordTouchStage{position:relative;width:max-content;min-width:100%;overflow:hidden}
+.prismWordTouchStage.pinching{min-width:0}
+.prismWordTouchStage.pinching>.prismWordPages{position:absolute;top:0;left:0;box-sizing:border-box;will-change:transform;pointer-events:none}

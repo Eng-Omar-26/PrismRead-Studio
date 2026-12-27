@@ -65,6 +65,23 @@ async function main(){
   await ev("(async()=>{const b=await pdfToWord(active,false);await openFiles([new File([b],'lesson.docx')])})()");
   await until("document.querySelectorAll('.prismWordPages section.prismWord').length>=3");
   console.log('Word pages',await ev("active.wordSession.pages.querySelectorAll('section.prismWord').length"));
+  if(mobile){
+   const layout=await ev("(()=>{let s=active.wordSession,a=s.root.querySelector('.prismWordTouchActions'),z=s.root.querySelector('.prismWordTouchZoom'),r=s.scroll.getBoundingClientRect();window.testWordRoot=s.root;window.testWordPages=s.pages;return {actions:a?.children.length,zoom:z?.children.length,actionY:a?.getBoundingClientRect().top,zoomY:z?.getBoundingClientRect().top,box:{x:r.left+r.width/2,y:r.top+Math.min(r.height/2,180)}}})()");
+   console.log('Word mobile layout',layout);
+   if(layout.actions!==4||layout.zoom<4||layout.zoomY<=layout.actionY)throw Error('Word toolbar layout failed');
+   const pts=gap=>[{x:layout.box.x-gap,y:layout.box.y,id:1},{x:layout.box.x+gap,y:layout.box.y,id:2}];
+   const before=await ev('active.wordSession.zoom');
+   await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:pts(25)});
+   await send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:pts(50)});
+   await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+   const after=await ev('({zoom:active.wordSession.zoom,same:active.wordSession.root===testWordRoot&&active.wordSession.pages===testWordPages,dirty:active.wordSession.dirty})');
+   console.log('Word pinch in',before,after);if(after.zoom<=before||!after.same||after.dirty)throw Error('Word pinch in failed');
+   await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:pts(50)});
+   await send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:pts(25)});
+   await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+   const reduced=await ev('active.wordSession.zoom');console.log('Word pinch out',reduced);
+   if(reduced>=after.zoom)throw Error('Word pinch out failed');
+  }
   await ev("(()=>{let a=active.wordSession.pages.querySelector('article');a.focus();let r=document.createRange();r.selectNodeContents(a);r.collapse(false);let s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand('insertText',false,' Edited');})()");
   await until("active.wordSession.dirty");
   await ev("(()=>{let s=getSelection(),r=s.getRangeAt(0).cloneRange();r.setStart(r.startContainer,Math.max(0,r.startOffset-6));s.removeAllRanges();s.addRange(r);document.execCommand('bold');document.execCommand('italic');active.wordSession.dirty=true})()");

@@ -28,7 +28,7 @@ if($LASTEXITCODE -ne 0){throw 'JAR creation failed'}
 if($LASTEXITCODE -ne 0){throw 'DEX compilation failed'}
 & "$bt/aapt2.exe" compile --dir "$PSScriptRoot/app/src/main/res" -o "$build/resources.zip"
 if($LASTEXITCODE -ne 0){throw 'Resource compilation failed'}
-& "$bt/aapt2.exe" link -o "$build/base.apk" -I $android --manifest "$PSScriptRoot/app/src/main/AndroidManifest.xml" --min-sdk-version 26 --target-sdk-version 35 --version-code 142 --version-name '1.4.1' -A "$build/assets" -R "$build/resources.zip"
+& "$bt/aapt2.exe" link -o "$build/base.apk" -I $android --manifest "$PSScriptRoot/app/src/main/AndroidManifest.xml" --min-sdk-version 26 --target-sdk-version 35 --version-code 143 --version-name '1.4.1' -A "$build/assets" -R "$build/resources.zip"
 if($LASTEXITCODE -ne 0){throw 'APK linking failed'}
 $zip=[System.IO.Compression.ZipFile]::Open("$build/base.apk",[System.IO.Compression.ZipArchiveMode]::Update)
 try {

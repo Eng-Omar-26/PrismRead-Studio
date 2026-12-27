@@ -9,7 +9,7 @@ const wordAssets='const prismWordAssets='+JSON.stringify({
 })+';';
 const scripts=[wordAssets,...['interactive-book.js','presentation.js','desktop-support.js','word-editor.js','word-convert.js','ppt-reading.js'].map(p=>read(path.join(w,p)))];
 const script=s=>'<script>'+s.replace(/<\/script/gi,'<\\/script')+'</script>';
-function extend(html){
+function extend(html,mobile=false){
  // Capture pen width in document coordinates, including the PDF export.
  const ink="{page:n,type:'ink',color:penColor,points:[p]}";
  if(!html.includes(ink))throw Error('Missing pen handler');
@@ -25,12 +25,18 @@ function extend(html){
  html=html.replace("const typeName={","const typeName={ppt:'PowerPoint',");
  html=html.replace("default-src 'none'","default-src 'none'; media-src blob: data:");
  html=html.replace('</head>','<style>'+css+'</style></head>');
+ if(mobile){
+  const pinch='function startPinch(e){';
+  if(!html.includes(pinch))throw Error('Missing mobile pinch handler');
+  html=html.replace(pinch,pinch+"\n if(active?.kind==='doc'&&zoomView.querySelector('.prismWordEditor'))return;");
+ }
  const i=html.lastIndexOf('</body>');if(i<0)throw Error('Missing body');
- return html.slice(0,i)+script(vendor)+scripts.map(script).join('')+html.slice(i);
+ return html.slice(0,i)+script(vendor)+scripts.map(script).join('')+
+  (mobile?script(read(path.join(w,'word-mobile.js')))+ '<style>'+read(path.join(w,'word-mobile.css'))+'</style>':'')+html.slice(i);
 }
 for(const [src,dst] of [
  [path.join(root,'base-windows.html'),path.join(w,'studio.html')],
  [path.join(root,'base-android.html'),path.join(w,'PrismRead-Android/app/src/main/assets/index.html')]
 ]){
- fs.writeFileSync(dst,extend(read(src)));console.log('Built '+dst);
+ fs.writeFileSync(dst,extend(read(src),dst.includes('PrismRead-Android')));console.log('Built '+dst);
 }

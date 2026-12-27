@@ -10,6 +10,7 @@ Download the four current packages from the [v1.4.1 release](https://github.com/
 - Export displayed Word pages to an image-based PDF in order. Convert PDF to editable Word text or page images.
 - View PowerPoint slides individually or continuously, zoom with touch, present fullscreen and navigate with keyboard arrows.
 - Adjust the PDF pen width. Interactive PDF books, quizzes, HTML export, annotations, OCR and document tools remain available.
+- Android Word editing places the actions above the zoom and page controls. Pinch with two fingers to zoom without reopening the document.
 
 Complex Office formatting and pagination may differ from Microsoft Office. Image-based PDFs have nonselectable text. Windows requires Microsoft Edge WebView2 Runtime.
 

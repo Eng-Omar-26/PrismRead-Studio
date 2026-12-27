@@ -1,0 +1,35 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.omarkassim.prismread">
+  <application android:label="PrismRead Studio" android:icon="@drawable/prism_icon"
+      android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false"
+      android:usesCleartextTraffic="false" android:largeHeap="true">
+    <activity android:name=".MainActivity" android:exported="true"
+        android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+        android:windowSoftInputMode="adjustResize">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
+        <data android:scheme="content"/>
+        <data android:mimeType="application/pdf"/>
+        <data android:mimeType="image/jpeg"/>
+        <data android:mimeType="image/png"/>
+        <data android:mimeType="image/x-icon"/>
+        <data android:mimeType="text/html"/>
+        <data android:mimeType="text/plain"/>
+        <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document"/>
+        <data android:mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"/>
+        <data android:mimeType="application/vnd.openxmlformats-officedocument.presentationml.presentation"/>
+        <data android:mimeType="application/vnd.ms-excel"/>
+        <data android:mimeType="application/vnd.oasis.opendocument.spreadsheet"/>
+        <data android:mimeType="text/csv"/>
+      </intent-filter>
+    </activity>
+    <activity android:name=".HtmlActivity" android:exported="false"/>
+    <provider android:name=".CaptureProvider" android:authorities="com.omarkassim.prismread.capture"
+        android:exported="false" android:grantUriPermissions="true"/>
+  </application>
+</manifest>

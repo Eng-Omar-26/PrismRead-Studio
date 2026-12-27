@@ -1,0 +1,93 @@
+.prismOverlayOpen{overflow:hidden}
+.prismBook,.prismSlides{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;background:var(--bg,#17142b);color:var(--ink,#fff);font-family:Segoe UI,Tahoma,Arial,sans-serif}
+.prismBookBar,.prismSlideBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 14px;background:var(--panel,#28203c);border-bottom:1px solid var(--line,#61517c);flex:none}
+.prismBookTitle,.prismSlideTitle{flex:1;min-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prismAction,.prismBook button,.prismSlides button,.prismPptBar button{font:inherit;cursor:pointer;border:1px solid var(--line,#70628d);border-radius:10px;background:var(--soft,#40335e);color:var(--ink,#fff);padding:8px 12px;min-height:36px}
+.prismAction:disabled,.prismBook button:disabled,.prismSlides button:disabled{opacity:.45;cursor:default}
+.prismBookContent{display:flex;flex:1;min-height:0;overflow:hidden}
+.prismBookStage{display:flex;flex:1;min-width:0;min-height:0;overflow:auto;align-items:safe center;justify-content:safe center;padding:14px;background:radial-gradient(ellipse at center,#53436b70,#17142b35);perspective:1400px}
+.prismBookPaper{flex:none;line-height:0}
+.prismBookSheet{position:relative;background:white;box-shadow:0 14px 40px #0007,3px 3px 0 #a6a0ab,6px 6px 0 #66606c}
+.prismBookSheet canvas{width:100%;height:100%;display:block}
+.prismTurn{animation:prismTurn .24s ease-out;transform-origin:center}
+@keyframes prismTurn{from{opacity:.65;transform:rotateY(-8deg) scale(.99)}to{opacity:1;transform:rotateY(0) scale(1)}}
+.prismBookSide{width:min(280px,36vw);overflow:auto;background:var(--panel);padding:12px;border-inline-start:1px solid var(--line)}
+.prismBookSide[hidden]{display:none!important}
+.prismBookSide button{display:block;width:100%;text-align:start;margin:5px 0;overflow-wrap:anywhere}
+.prismBookBar input[type=range]{flex:1;min-width:70px;accent-color:var(--accent)}
+.prismBook .prismPdfLink{position:absolute;background:transparent;border:1px solid #7265bc66;border-radius:2px;min-height:0;padding:0;font-size:0}
+.prismQuiz,.prismQuizEditor,.prismExport{position:absolute;z-index:5;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:min(440px,94vw);max-height:85%;overflow:auto;padding:18px;border-radius:18px;border:1px solid var(--line);background:var(--panel);box-shadow:0 0 0 100vmax #0007,0 12px 35px #0006;line-height:1.4}
+.prismQuiz button,.prismQuizEditor label{display:block;width:100%;margin:7px 0;text-align:start}
+.prismQuizEditor input,.prismQuizEditor textarea,.prismQuizEditor select{display:block;width:100%;font:inherit;padding:7px;border-radius:7px;background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.prismError{color:#ff9e9e}
+.prismBookCounter{white-space:nowrap;font-variant-numeric:tabular-nums}
+.prismBookLoading{line-height:1.5;padding:30px}
+body[data-doc-kind=ppt] #viewport{padding:0!important;overflow:hidden!important;display:flex;flex-direction:column}
+body[data-doc-kind=ppt] #toolbar,body[data-doc-kind=ppt] #pdfRibbon,body[data-doc-kind=ppt] #pdfBottom{display:none!important}
+.prismPptBar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:8px;flex:none;background:var(--panel);border-bottom:1px solid var(--line)}
+.prismPptHost,.prismShowHost{flex:1;min-height:0;min-width:0;overflow:hidden}
+.prismPptHost{height:100%}
+.prismPptBar output{margin-inline:auto;white-space:nowrap}
+.prismSlideBar{justify-content:center}
+.prismShowHost{position:relative}
+.prismPptHost{position:relative;display:flex;flex-direction:column;min-height:0}
+.prismPptHost .pptxjs-editor{height:100%;min-height:0;min-width:0;flex:1;border-radius:0}
+.prismPptHost .pptxjs-editor-body{direction:ltr;flex-direction:row-reverse;min-height:0}
+.prismPptHost .pptxjs-editor-thumbs{direction:ltr;position:relative;flex:none;border-right:0;border-left:1px solid #d0d4dc}
+.prismPptHost .pptxjs-editor-stage{direction:ltr;min-width:0;min-height:0;padding:12px}
+.prismPptHost .pptxjs-editor-toolbar[hidden]{display:none!important}
+.prismPptHost .pptxjs-thumb-frame{flex:none}
+.prismPptHost .pptxjs-thumb-frame > .slide{position:absolute;top:0;left:0;margin:0}
+.prismPptHost .pptxjs-thumb{flex:none}
+.prismPptHost .pptxjs-thumb-active .pptxjs-thumb-frame{outline:2px solid #4775d1}
+.prismSlides:fullscreen{width:100%;height:100%}
+@media(max-width:600px){
+ .prismBookBar,.prismSlideBar,.prismPptBar{padding:6px;gap:4px}
+ .prismBook button,.prismSlides button,.prismPptBar button{font-size:13px;padding:6px 8px;min-height:34px}
+ .prismBookSide{width:42vw}
+ .prismBookTitle{flex-basis:100%;font-size:14px}
+ .prismPptHost .pptxjs-editor-thumbs{width:104px;padding:6px 3px;gap:7px}
+ .prismPptHost .pptxjs-thumb{gap:3px;padding:1px}
+ .prismPptHost .pptxjs-thumb-num{width:13px;font-size:10px}
+ .prismPptHost .pptxjs-thumb-frame{zoom:.55}
+ .prismPptHost .pptxjs-editor-stage{padding:4px}
+ .prismPptHost .pptxjs-editor-toolbar{max-height:100px;overflow:auto}
+ .prismPptBar{max-height:110px;overflow:auto}
+}
+@media(prefers-reduced-motion:reduce){.prismTurn{animation:none}}
+.prismPenWidth{display:flex;align-items:center;gap:8px}
+.prismPenWidth input{accent-color:var(--accent);width:min(140px,35vw)}
+.prismWordEditor{height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+body[data-doc-kind=doc] #viewport{padding:0!important;overflow:hidden!important;display:flex;flex-direction:column}
+body[data-doc-kind=doc] #toolbar,body[data-doc-kind=doc] #pdfRibbon,body[data-doc-kind=doc] #pdfBottom{display:none!important}
+.prismWordBar,.prismWordRibbon{display:flex;align-items:center;gap:7px;flex:none;padding:8px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
+.prismWordBar{flex-wrap:wrap}
+.prismWordBar button,.prismWordRibbon button,.prismWordRibbon select{
+ font:inherit;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:6px 9px;min-height:34px;cursor:pointer
+}
+.prismWordRibbon{overflow-x:auto;align-items:stretch;direction:inherit}
+.prismWordRibbon[hidden]{display:none!important}
+.prismWordGroup{display:flex;align-items:center;gap:5px;flex:none;border-inline-end:1px solid var(--line);padding-inline-end:8px}
+.prismWordRibbon input[type=color]{width:32px;height:32px;padding:2px;border:1px solid var(--line);border-radius:6px;background:var(--soft)}
+.prismWordCount{margin-inline-start:auto;white-space:nowrap;font-size:12px}
+.prismWordScroll{flex:1;min-height:0;overflow:auto;background:#393747;overscroll-behavior:contain;direction:ltr}
+.prismWordPages{min-width:max-content;padding:16px;direction:ltr}
+.prismWordPages .prismWord-wrapper{background:transparent!important;padding:0!important;display:flex;align-items:center}
+.prismWordPages section.prismWord{flex:none!important;margin:0 0 18px!important;background:white!important;color:#161616;box-shadow:0 3px 12px #0006;box-sizing:border-box!important}
+.prismWordPages section.prismWord>article{flex:none!important;outline:none;min-height:1em;caret-color:#5735ac;user-select:text}
+.prismWordPages section.prismWord>article:focus{outline:1px solid #8066c633;outline-offset:2px}
+.prismWordPages article img{max-width:100%;object-fit:contain}
+.prismSlideScroll{flex:1;min-height:0;min-width:0;overflow:auto;background:#000;direction:ltr;overscroll-behavior:contain;touch-action:pan-x pan-y}
+.prismPptZoomCanvas{width:100%;height:100%;min-height:0}
+.prismShowHost{width:100%;height:100%;background:#000;display:flex;flex-direction:column;justify-content:center}
+.prismShowHost>.pptxjs-viewer{height:100%;width:100%;display:flex;flex-direction:column;justify-content:center}
+.prismShowHost .pptxjs-stage{background:#000}
+.prismReadSlides .prismPptZoomCanvas,.prismListHost{height:auto}
+.prismListHost{width:100%}
+.prismReadSlides .pptxjs-slides{align-items:center}
+@media(max-width:600px){
+ .prismWordBar,.prismWordRibbon{padding:5px;gap:4px}
+ .prismWordBar button,.prismWordRibbon button,.prismWordRibbon select{font-size:13px;padding:5px 7px}
+ .prismWordPages{padding:8px}
+ .prismSlideBar{background:#171717;color:#fff;border-color:#333}
+}

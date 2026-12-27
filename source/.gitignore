@@ -1,0 +1,6 @@
+work/studio.html
+work/portable-*/PrismRead Studio.exe
+work/PrismRead-Android/build/
+work/PrismRead-Android/app/src/main/assets/index.html
+outputs/*
+!outputs/.gitkeep

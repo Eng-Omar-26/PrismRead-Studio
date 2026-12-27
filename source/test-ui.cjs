@@ -1,0 +1,135 @@
+const fs=require('fs'),path=require('path'),http=require('http'),{spawn}=require('child_process');
+const root=__dirname,delay=n=>new Promise(r=>setTimeout(r,n));
+let browser,server,ws;
+async function main(){
+ server=http.createServer((req,res)=>{
+  const mobile=req.url.startsWith('/mobile');
+  const file=mobile?'work/PrismRead-Android/app/src/main/assets/index.html':'work/studio.html';
+  let html=fs.readFileSync(path.join(root,file),'utf8');
+  const stub=mobile?
+   'window.testMessages=[];window.PrismNative={postMessage:s=>testMessages.push(JSON.parse(s))};':
+   'window.testMessages=[];window.chrome=window.chrome||{};window.chrome.webview={postMessage:m=>testMessages.push(m),addEventListener:()=>{}};';
+  html=html.replace('<head>','<head><script>'+stub+'</script>');
+  res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(html);
+ });
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ const profile=path.join(root,'chrome-test-'+Date.now());
+ browser=spawn('C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless=new','--no-sandbox','--disable-gpu','--no-first-run','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{windowsHide:true,stdio:'ignore'});
+ let port;for(let i=0;i<120;i++){try{port=+fs.readFileSync(path.join(profile,'DevToolsActivePort'),'utf8').split('\n')[0];if(port)break}catch{}await delay(250)}
+ if(!port)throw Error('Chrome debug port unavailable');
+ const pages=await(await fetch('http://127.0.0.1:'+port+'/json/list')).json();
+ ws=new WebSocket(pages[0].webSocketDebuggerUrl);await new Promise((r,j)=>{ws.onopen=r;ws.onerror=j});
+ let id=0,pending=new Map(),errors=[];
+ ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id&&pending.has(m.id)){const [r,j]=pending.get(m.id);pending.delete(m.id);m.error?j(m.error):r(m.result)}if(m.method==='Runtime.exceptionThrown')errors.push((m.params.exceptionDetails.exception?.description||m.params.exceptionDetails.text).slice(0,400))};
+ const send=(method,params={})=>new Promise((r,j)=>{let n=++id;pending.set(n,[r,j]);ws.send(JSON.stringify({id:n,method,params}))});
+ const ev=async expression=>{const r=await send('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value};
+ const until=async expr=>{for(let i=0;i<150;i++){try{if(await ev(expr))return}catch{}await delay(200)}throw Error('Timed out: '+expr)};
+ await send('Runtime.enable');await send('Page.enable');
+ for(const mobile of [false,true]){
+  await send('Emulation.setDeviceMetricsOverride',{width:mobile?390:1280,height:mobile?844:800,deviceScaleFactor:1,mobile});
+  await send('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+(mobile?'/mobile':'/desktop')});
+  await until("typeof openFiles==='function' && typeof PPTXjs!=='undefined' && typeof openInteractiveBook==='function'");
+  const fixture=ext=>JSON.stringify(fs.readFileSync(path.join(root,'test.'+ext)).toString('base64'));
+  const file=(ext)=>"new File([Uint8Array.from(atob("+fixture(ext)+"),c=>c.charCodeAt(0))],'test."+ext+"')";
+  console.log(mobile?'Android':'Windows','PDF',await ev("(async()=>{await openFiles(["+file('pdf')+"]);openInteractiveBook(active);return {kind:active.kind,pages:active.pdf.numPages}})()"));
+  await until("!!document.querySelector('.prismBookSheet canvas')");
+  await ev("document.querySelector('.prismBook header button:nth-of-type(2)').click()");
+  await until("!!document.querySelector('.prismQuizEditor')");
+  await ev("(()=>{let f=document.querySelector('.prismQuizEditor'),a=f.querySelectorAll('input,textarea');a[0].value='Question?';a[1].value='One';a[2].value='Two';f.requestSubmit()})()");
+  await until("!!document.querySelector('.prismQuiz')");
+  await ev("document.querySelector('.prismQuiz button').click()");
+  console.log('Quiz',await ev("document.querySelector('.prismQuiz p').textContent"));
+  await ev("document.querySelector('.prismBook header button:nth-of-type(4)').click()");
+  await until("!document.querySelector('.prismExport')");
+  console.log('Book export',await ev("testMessages.map(m=>({type:m.type,name:m.name,bytes:m.data?.length}))"));
+  await ev("bookSession.close()");
+  await ev("annotationMenu()");
+  await until("!!document.querySelector('.prismPenWidth input')");
+  await ev("(()=>{let s=document.querySelector('.prismPenWidth input');s.value='12';s.dispatchEvent(new Event('input'));closeModal();setInk('ink')})()");
+  await until("!!document.querySelector('canvas.inklayer')?.onpointerdown");
+  const inkRect=await ev("(()=>{let c=document.querySelector('canvas.inklayer');c.scrollIntoView({block:'center',behavior:'instant'});let r=c.getBoundingClientRect(),x=r.left+Math.min(r.width*.4,200),y=Math.min(innerHeight-100,Math.max(250,r.top+r.height/2)),hit=document.elementFromPoint(x,y);return {x,y,rect:[r.left,r.top,r.width,r.height],hit:hit?.outerHTML.slice(0,180),body:document.body.className,tool:inkTool}})()");
+  console.log('Pen target',inkRect);
+  await send('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',x:inkRect.x,y:inkRect.y,clickCount:1});
+  await send('Input.dispatchMouseEvent',{type:'mouseMoved',button:'left',buttons:1,x:inkRect.x+35,y:inkRect.y+20});
+  await send('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',x:inkRect.x+35,y:inkRect.y+20,clickCount:1});
+  await until("active.edits?.length>0");
+  const ink=await ev("({width:active.edits[0].widthRatio,pen:prismPenWidth})");console.log('Pen width',ink);
+  if(!(ink.width>0&&ink.pen===12))throw Error('Pen width failed');
+  await ev("undoMark(false);setInk(null)");
+  const visualWord=await ev("(async()=>{let b=await pdfToWord(active,true),z=await JSZip.loadAsync(b),x=await z.file('word/document.xml').async('string');return {images:Object.keys(z.files).filter(n=>n.startsWith('word/media/prism-edit-')&&n.endsWith('.png')).length,anchors:x.split('<wp:anchor ').length-1}})()");
+  console.log('PDF to Word page images',visualWord);
+  if(visualWord.images!==3||visualWord.anchors!==3)throw Error('Visual Word conversion failed');
+  const visualPreview=await ev("(async()=>{let b=await pdfToWord(active,true),lib=await wordLib(),host=document.createElement('div'),styles=document.createElement('div');document.body.append(host,styles);try{await lib.renderAsync(b,host,styles,{className:'prismWord',useBase64URL:true});return {pages:host.querySelectorAll('section.prismWord').length,images:host.querySelectorAll('img').length}}finally{host.remove();styles.remove()}})()");
+  console.log('Visual Word reopen',visualPreview);
+  if(visualPreview.pages!==3||visualPreview.images!==3)throw Error('Visual Word preview failed');
+  await ev("(async()=>{const b=await pdfToWord(active,false);await openFiles([new File([b],'lesson.docx')])})()");
+  await until("document.querySelectorAll('.prismWordPages section.prismWord').length>=3");
+  console.log('Word pages',await ev("active.wordSession.pages.querySelectorAll('section.prismWord').length"));
+  await ev("(()=>{let a=active.wordSession.pages.querySelector('article');a.focus();let r=document.createRange();r.selectNodeContents(a);r.collapse(false);let s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand('insertText',false,' Edited');})()");
+  await until("active.wordSession.dirty");
+  await ev("(()=>{let s=getSelection(),r=s.getRangeAt(0).cloneRange();r.setStart(r.startContainer,Math.max(0,r.startOffset-6));s.removeAllRanges();s.addRange(r);document.execCommand('bold');document.execCommand('italic');active.wordSession.dirty=true})()");
+  const wordResult=await ev("(async()=>{let s=active.wordSession,b=await serializeWordPages(s),z=await JSZip.loadAsync(b),p=await wordToPagePdf(s);return {docx:b.length,pdf:p.length,pages:(await PDFLib.PDFDocument.load(p)).getPageCount(),xml:(await z.file('word/document.xml').async('string')).includes('Edited')}})()");
+  console.log('Word export',wordResult);
+  if(!wordResult.xml||wordResult.pages<3)throw Error('Word export failed');
+  const roundTrip=await ev("(async()=>{let s=active.wordSession,b=await serializeWordPages(s),lib=await wordLib(),host=document.createElement('div'),styles=document.createElement('div');document.body.append(host,styles);try{await lib.renderAsync(b,host,styles,{className:'prismWord',useBase64URL:true});return {text:host.textContent.includes('Edited'),pages:host.querySelectorAll('section.prismWord').length}}finally{host.remove();styles.remove()}})()");
+  console.log('Word reopen',roundTrip);if(!roundTrip.text||roundTrip.pages<3)throw Error('Word round trip failed');
+  const pixels=await ev("(async()=>{let b=await wordToPagePdf(active.wordSession),port=new Worker(workerURL,{type:'module'}),worker=new pdfjs.PDFWorker({port}),doc=await pdfjs.getDocument({data:b,worker}).promise,out=[];try{for(let n=1;n<=doc.numPages;n++){let p=await doc.getPage(n),v=p.getViewport({scale:.4}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;let ctx=c.getContext('2d');await p.render({canvasContext:ctx,viewport:v}).promise;let a=ctx.getImageData(0,0,c.width,c.height).data,k=0;for(let i=0;i<a.length;i+=4)if(a[i]<220||a[i+1]<220||a[i+2]<220)k++;out.push(k)}return out}finally{await doc.destroy();worker.destroy();port.terminate()}})()");
+  console.log('Raster PDF visible pixels',pixels);if(pixels.some(n=>n<10))throw Error('Blank raster PDF page');
+  await ev("(()=>{let sel=active.wordSession.root.querySelector('select[aria-label=\"Go to page\"]');sel.value='2';sel.dispatchEvent(new Event('change'))})()");
+  await until("active.wordSession.scroll.scrollTop>0");
+  const shotWord=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(root,mobile?'word-mobile.png':'word-desktop.png'),Buffer.from(shotWord.data,'base64'));
+  console.log('PPT open',await ev("(async()=>{await openFiles(["+file('pptx')+"]);return {kind:active.kind}})()"));
+  await until("!!prismPptEditor?.document && prismPptEditor.document.slideCount===2");
+  await until("document.querySelectorAll('.pptxjs-thumb-frame > .slide').length===2");
+  const thumbs=await ev("Array.from(document.querySelectorAll('.pptxjs-thumb-frame')).map(f=>({width:f.getBoundingClientRect().width,height:f.getBoundingClientRect().height,slideBg:getComputedStyle(f.firstElementChild).backgroundColor,position:getComputedStyle(f.firstElementChild).position,text:f.textContent.trim()}))");
+  console.log('Thumbnails',thumbs);
+  if(thumbs.some(t=>t.width<50||t.height<20||t.position!=='absolute'||t.slideBg==='rgba(0, 0, 0, 0)'))throw Error('Invalid thumbnail rendering');
+  const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(root,mobile?'thumb-mobile.png':'thumb-desktop.png'),Buffer.from(shot.data,'base64'));
+  await ev("document.querySelectorAll('.pptxjs-thumb')[1].click()");
+  await until("prismPptEditor.currentSlide===1");
+  await ev("prismPptEditor.goToSlide(0)");
+  await ev("readPpt(active)");await until("!!prismPptRead && document.querySelectorAll('.prismListHost .pptxjs-slide-wrap').length===2");
+  await ev("document.querySelector('.prismReadSlides .prismSlideBar button').click()");
+  await until("!prismPptRead");
+  console.log('PPT editor',await ev("({slides:prismPptEditor.document.slideCount,slide:prismPptEditor.currentSlide,buttons:document.querySelector('.prismPptBar').textContent})"));
+  await ev("presentPpt(active)");await until("!!prismPptShow?.viewer?.slideCount");
+  if(mobile){
+   const box=await ev("(()=>{let r=document.querySelector('.prismPptShowHost, .prismShowHost').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()");
+   const pts=(gap)=>[{x:box.x-gap,y:box.y,id:1},{x:box.x+gap,y:box.y,id:2}];
+   await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:pts(25)});
+   await send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:pts(50)});
+   await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+   const zoom=await ev("document.querySelector('.prismSlides .prismPptZoomCanvas').style.width");
+   console.log('Pinch zoom',zoom);if(zoom==='100%')throw Error('Pinch zoom failed');
+  }
+  const key=async key=>{await send('Input.dispatchKeyEvent',{type:'keyDown',key});await send('Input.dispatchKeyEvent',{type:'keyUp',key})};
+  await key('ArrowRight');await until("prismPptShow.viewer.currentIndex===1");
+  await key('ArrowLeft');await until("prismPptShow.viewer.currentIndex===0");
+  await ev("document.querySelector('.prismSlideBar button:last-child').click()");
+  await key('ArrowRight');await until("prismPptShow.viewer.currentIndex===1");
+  await key('Escape');await until("!prismPptShow");
+  await until("testMessages.some(m=>m.type==='presentationFullscreen' && m.enabled===false)");
+  await ev("presentPpt(active)");await until("!!prismPptShow?.viewer?.slideCount");
+  console.log('PPT show',await ev("({slides:prismPptShow.viewer.slideCount,index:prismPptShow.viewer.currentIndex})"));
+  await ev("document.querySelector('.prismSlideBar button').click()");
+  await ev("document.querySelector('.prismPptBar button').click()");
+  await until("active===null");
+  await ev("selectDoc(docs[docs.length-1])");
+  await until("!!prismPptEditor?.document");
+  await ev("document.querySelectorAll('.prismPptBar button')[1].click()");
+  await ev("document.querySelector('.pptxjs-editor-toolbar button[title=\"New slide\"]').click()");
+  await until("prismPptEditor.document.slideCount===3 && document.querySelectorAll('.pptxjs-thumb-frame > .slide').length===3");
+  await ev("prismPptEditor.undo()");
+  await until("prismPptEditor.document.slideCount===2 && document.querySelectorAll('.pptxjs-thumb-frame > .slide').length===2");
+  if(mobile){
+   await ev("presentPpt(active)");await until("!!prismPptShow?.viewer?.slideCount");
+   await ev("window.PrismBack()");await until("!prismPptShow");
+  }
+  await ev("document.querySelectorAll('.prismPptBar button')[2].click()");
+  await delay(800);
+  console.log('Exports',await ev("testMessages.map(m=>({type:m.type,name:m.name,bytes:m.data?.length}))"));
+  if(!mobile)console.log('Website',await ev("(settingsTab='support',settingsContent(),!!document.getElementById('supportWebsite'))"));
+  console.log('Runtime errors',errors.splice(0));
+ }
+}
+main().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>{ws?.close();browser?.kill();server?.close()});
